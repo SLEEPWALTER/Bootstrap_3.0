@@ -3,6 +3,8 @@ package com.dima.kata.models;
 import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
 
+import java.util.Objects;
+
 @Entity
 @Table(name="roles")
 public class Role implements GrantedAuthority {
@@ -33,12 +35,12 @@ public class Role implements GrantedAuthority {
         if (this == o) return true;
         if (!(o instanceof Role)) return false;
         Role role = (Role) o;
-        return name != null ? name.equals(role.name) : role.name == null;
+        return Objects.equals(id, role.id);
     }
 
     @Override
     public int hashCode() {
-        return name != null ? name.hashCode() : 0;
+        return Objects.hash(id);
     }
 
     @Override

@@ -19,19 +19,15 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
                                         Authentication authentication) throws IOException, ServletException {
         Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
 
-        String redirectUrl = "/";
+        boolean isAdmin = authentication.getAuthorities()
+                .stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
 
-        for (GrantedAuthority authority : authorities) {
-            if (authority.getAuthority().equals("ROLE_ADMIN")) {
-                redirectUrl = "/admin";
-                break;
-            } else if (authority.getAuthority().equals("ROLE_USER")) {
-                redirectUrl = "/user";
-                break;
-            }
+        if (isAdmin) {
+            response.sendRedirect("/admin");
+        } else {
+            response.sendRedirect("/user");
         }
-
-        response.sendRedirect(redirectUrl);
     }
 
 }

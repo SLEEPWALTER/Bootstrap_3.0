@@ -2,22 +2,25 @@ package com.dima.kata.service;
 
 import com.dima.kata.models.User;
 import com.dima.kata.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Transactional
-public class UserService {
+public class UserService implements UserServiceimpl {
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
 
     @Transactional
     public List<User> getAllUsers() {
@@ -26,16 +29,13 @@ public class UserService {
 
     @Transactional
     public User saveUser(User user) {
-        // Обработка пароля
+
         if (user.getId() == null && user.getPassword() != null && !user.getPassword().isEmpty()) {
-            // Новый пользователь - кодируем пароль
             user.setPassword(passwordEncoder.encode(user.getPassword()));
         } else if (user.getId() != null) {
-            // Редактирование существующего пользователя
             User existingUser = userRepository.findById(user.getId())
                     .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
 
-            // Если пароль не изменен, сохраняем старый
             if (user.getPassword() == null || user.getPassword().isEmpty()) {
                 user.setPassword(existingUser.getPassword());
             } else {
@@ -43,7 +43,6 @@ public class UserService {
                 user.setPassword(passwordEncoder.encode(user.getPassword()));
             }
 
-            // Сохраняем ID для избежания дублирования
             user.setId(existingUser.getId());
         }
 
@@ -78,4 +77,10 @@ public class UserService {
     public void deleteUserById(Long id) {
         userRepository.deleteById(id);
     }
+
+    public Optional<User> getCurrentUser() {
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepository.findByUsername(username);
+    }
+
 }

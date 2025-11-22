@@ -2,7 +2,8 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/kata.iml" filepath="$PROJECT_DIR$/.idea/kata.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/Bootstrap_3.0.iml" filepath="$PROJECT_DIR$/.idea/Bootstrap_3.0.iml" />
+      <module fileurl="file://$PROJECT_DIR$/kata/kata.iml" filepath="$PROJECT_DIR$/kata/kata.iml" />
     </modules>
   </component>
 </project>

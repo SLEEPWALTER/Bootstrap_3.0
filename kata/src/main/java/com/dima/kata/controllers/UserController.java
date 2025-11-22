@@ -4,7 +4,6 @@ import com.dima.kata.models.Role;
 import com.dima.kata.models.User;
 import com.dima.kata.repository.RoleRepository;
 import com.dima.kata.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -15,23 +14,27 @@ import java.util.List;
 import java.util.Set;
 
 @Controller
-@RequestMapping("/users")
 public class UserController {
-    @Autowired
-    private UserService userService;
 
-    @Autowired
-    private RoleRepository roleRepository;
+    private final UserService userService;
+    private final RoleRepository roleRepository;
+
+    public UserController(UserService userService, RoleRepository roleRepository) {
+        this.userService = userService;
+        this.roleRepository = roleRepository;
+    }
 
     @GetMapping()
     @Transactional(readOnly = true)
     public String home(Model model) {
+        model.addAttribute("currentUser", userService.getCurrentUser().orElse(null));
         model.addAttribute("users", userService.getAllUsers());
         return "users";
     }
 
     @GetMapping("/new")
     public String showAddUserForm(Model model) {
+        model.addAttribute("currentUser", userService.getCurrentUser().orElse(null));
         model.addAttribute("user", new User());
         model.addAttribute("allRoles", roleRepository.findAll());
         return "addNewAndEditUser";
@@ -40,6 +43,7 @@ public class UserController {
     @GetMapping("/edit")
     @Transactional(readOnly=true)
     public String showEditUserForm(@RequestParam Long id, Model model) {
+        model.addAttribute("currentUser", userService.getCurrentUser().orElse(null));
         model.addAttribute("user", userService.getUserById(id));
         model.addAttribute("allRoles", roleRepository.findAll());
         return "addNewAndEditUser";
@@ -47,7 +51,8 @@ public class UserController {
 
     @PostMapping("/save")
     public String saveUser(@ModelAttribute("user") User user,
-                           @RequestParam(value = "roleIds", required = false) List<Long> roleIds) {
+                           @RequestParam(value = "roleIds", required = false) List<Long> roleIds, Model model) {
+
         if (roleIds != null && !roleIds.isEmpty()) {
             Set<Role> selectedRoles = new HashSet<>();
             for (Long roleId : roleIds) {
@@ -61,13 +66,13 @@ public class UserController {
             user.setRoles(Set.of(userRole));
         }
         userService.saveUser(user);
-        return "redirect:/users";
+        return "redirect:/";
     }
 
     @GetMapping("/delete")
     public String deleteUser(@RequestParam Long id) {
         userService.deleteUserById(id);
-        return "redirect:/users";
+        return "redirect:/";
     }
 
 
